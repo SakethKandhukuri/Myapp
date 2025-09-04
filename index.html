@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Delivery – AppConfig Singleton Demo</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+  <header class="bg-white border-b sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <h1 class="text-2xl font-bold">Food Delivery – <span class="text-indigo-600">AppConfig (Singleton)</span></h1>
+      <a href="#how-it-works" class="text-sm text-indigo-700 hover:underline">How it works</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 grid gap-6 lg:grid-cols-3">
+    <!-- Left column: Create/Compare Instances -->
+    <section class="lg:col-span-2 space-y-6">
+      <div class="bg-white rounded-2xl shadow p-6">
+        <h2 class="text-xl font-semibold mb-2">Create & Compare Instances</h2>
+        <p class="text-sm text-gray-600 mb-4">No matter how many times you try to create <code>AppConfig</code>, you will always get the same instance.</p>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <button id="btnA" class="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[.98]">Create Instance A</button>
+          <button id="btnB" class="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[.98]">Create Instance B</button>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="p-4 rounded-xl bg-gray-50 border">
+            <div class="text-xs uppercase tracking-wide text-gray-500">Instance A ID</div>
+            <div id="idA" class="font-mono text-sm break-all">—</div>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 border">
+            <div class="text-xs uppercase tracking-wide text-gray-500">Instance B ID</div>
+            <div id="idB" class="font-mono text-sm break-all">—</div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button id="btnCompare" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[.98]">Compare (A === B)</button>
+          <span id="compareResult" class="ml-3 font-semibold"></span>
+        </div>
+      </div>
+
+      <!-- Price Calculator -->
+      <div class="bg-white rounded-2xl shadow p-6">
+        <h2 class="text-xl font-semibold mb-2">Price Calculator (uses global AppConfig)</h2>
+        <p class="text-sm text-gray-600 mb-4">Applies currency, tax, and discount from the single shared configuration.</p>
+
+        <form id="calcForm" class="grid gap-4 sm:grid-cols-3 items-end">
+          <label class="block">
+            <span class="text-sm text-gray-700">Base Amount</span>
+            <input id="amount" type="number" step="0.01" min="0" class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 p-2" placeholder="e.g., 499" required />
+          </label>
+          <button class="sm:col-span-1 px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700" type="submit">Calculate</button>
+          <div class="sm:col-span-1">
+            <div class="text-sm text-gray-700 mb-1">Total</div>
+            <div id="totalOut" class="text-lg font-semibold">—</div>
+          </div>
+        </form>
+
+        <div class="mt-4 text-sm text-gray-600" id="calcBreakdown"></div>
+      </div>
+    </section>
+
+    <!-- Right column: Global Settings -->
+    <aside class="space-y-6">
+      <div class="bg-white rounded-2xl shadow p-6">
+        <h2 class="text-lg font-semibold mb-2">Global Settings</h2>
+        <p class="text-sm text-gray-600 mb-4">Updating here updates the <strong>single</strong> instance for the whole app.</p>
+
+        <form id="settingsForm" class="space-y-4">
+          <label class="block">
+            <span class="text-sm text-gray-700">Currency</span>
+            <input id="currency" class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 p-2" placeholder="INR / USD / GBP" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-gray-700">Tax Rate (e.g., 0.18 for 18%)</span>
+            <input id="taxRate" type="number" step="0.001" min="0" max="1" class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 p-2" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-gray-700">Discount (e.g., 0.10 for 10%)</span>
+            <input id="discount" type="number" step="0.001" min="0" max="1" class="mt-1 w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 p-2" />
+          </label>
+
+          <button class="w-full px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700" type="submit">Save Settings</button>
+        </form>
+
+        <div class="mt-4 text-sm">
+          <div class="text-gray-500">Current Singleton Config</div>
+          <pre id="configOut" class="mt-1 p-3 bg-gray-50 border rounded-xl text-xs overflow-auto"></pre>
+        </div>
+      </div>
+
+      <div id="how-it-works" class="bg-white rounded-2xl shadow p-6">
+        <h2 class="text-lg font-semibold mb-2">How the Singleton Works</h2>
+        <ol class="list-decimal ml-5 space-y-2 text-sm text-gray-700">
+          <li>First time <code>new AppConfig()</code> runs, it creates an instance and stores it in a static field.</li>
+          <li>Subsequent calls return the <em>same</em> stored object instead of creating a new one.</li>
+          <li>The instance has a fixed <code>id</code> so you can visually confirm it never changes.</li>
+        </ol>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="py-8 text-center text-xs text-gray-500">Singleton demo • © <span id="year"></span></footer>
+
+  <script>
+    // --- AppConfig Singleton ---
+    class AppConfig {
+      constructor() {
+        if (AppConfig._instance) {
+          return AppConfig._instance; // Return the already-created instance
+        }
+        // Default settings
+        this.currency = "INR";
+        this.taxRate = 0.18; // 18%
+        this.discount = 0.10; // 10%
+        // A stable ID to prove it's the same object
+        this.id = `cfg_${Math.random().toString(36).slice(2)}_${Date.now()}`;
+
+        AppConfig._instance = this;
+        // Prevent adding/removing properties (values can still change via methods)
+        Object.seal(this);
+      }
+      static getInstance() {
+        return new AppConfig();
+      }
+      update({ currency, taxRate, discount }) {
+        if (typeof currency === 'string' && currency.trim()) this.currency = currency.trim().toUpperCase();
+        if (!Number.isNaN(Number(taxRate)) && taxRate !== '' && taxRate !== null) this.taxRate = Number(taxRate);
+        if (!Number.isNaN(Number(discount)) && discount !== '' && discount !== null) this.discount = Number(discount);
+      }
+      calculatePrice(amount) {
+        const base = Number(amount) || 0;
+        const tax = base * this.taxRate;
+        const disc = base * this.discount;
+        const total = base + tax - disc;
+        return { base, tax, disc, total };
+      }
+    }
+
+    // --- UI Logic ---
+    const $ = (id) => document.getElementById(id);
+
+    const configOut = () => {
+      const cfg = AppConfig.getInstance();
+      $("configOut").textContent = JSON.stringify({
+        id: cfg.id,
+        currency: cfg.currency,
+        taxRate: cfg.taxRate,
+        discount: cfg.discount,
+      }, null, 2);
+    };
+
+    // Create A/B instances
+    $("btnA").addEventListener("click", () => {
+      const a = new AppConfig();
+      $("idA").textContent = a.id;
+      configOut();
+    });
+    $("btnB").addEventListener("click", () => {
+      const b = new AppConfig();
+      $("idB").textContent = b.id;
+      configOut();
+    });
+
+    // Compare instances
+    $("btnCompare").addEventListener("click", () => {
+      const a = new AppConfig();
+      const b = new AppConfig();
+      const same = a === b; // true if singleton
+      $("compareResult").textContent = same ? "✔ Same instance (true)" : "✖ Different instances (false)";
+      $("compareResult").className = same ? "ml-3 font-semibold text-emerald-700" : "ml-3 font-semibold text-red-700";
+      // Also show IDs if not already
+      if (!$("idA").textContent || $("idA").textContent === "—") $("idA").textContent = a.id;
+      if (!$("idB").textContent || $("idB").textContent === "—") $("idB").textContent = b.id;
+    });
+
+    // Save settings
+    $("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cfg = AppConfig.getInstance();
+      cfg.update({
+        currency: $("currency").value,
+        taxRate: $("taxRate").value,
+        discount: $("discount").value,
+      });
+      configOut();
+    });
+
+    // Calculator
+    $("calcForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cfg = AppConfig.getInstance();
+      const amt = $("amount").value;
+      const { base, tax, disc, total } = cfg.calculatePrice(amt);
+      const fmt = (n) => `${cfg.currency} ${n.toFixed(2)}`;
+      $("totalOut").textContent = fmt(total);
+      $("calcBreakdown").innerHTML = `Base: ${fmt(base)} • Tax (${(cfg.taxRate*100).toFixed(1)}%): ${fmt(tax)} • Discount (${(cfg.discount*100).toFixed(1)}%): ${fmt(disc)}`;
+    });
+
+    // Kick off
+    document.addEventListener('DOMContentLoaded', () => {
+      configOut();
+      $("year").textContent = new Date().getFullYear();
+    });
+  </script>
+</body>
+</html>
